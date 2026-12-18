@@ -1,4 +1,4 @@
-import { secureStorage } from './storage.js';
+import { secureStorage, applyPopupMode } from './storage.js';
 import { DEFAULT_HTTP_STATUS_CODE, validateHttpStatusCode } from './api.js';
 const $ = id => document.getElementById(id);
 const status = (message, error = false) => { $('status').textContent = message; $('status').classList.toggle('error', error); };
@@ -13,15 +13,18 @@ $('settings-form').addEventListener('submit', async event => {
   controls(true);
   try {
     const httpStatusCode = validateHttpStatusCode($('http-status-code').value);
-    await chrome.storage.local.set({ apiToken, httpStatusCode });
-    status('API_TOKEN과 기본 상태 코드를 저장했습니다.');
+    const showPopup = $('popup-mode').value === 'on';
+    await chrome.storage.local.set({ apiToken, httpStatusCode, showPopup });
+    await applyPopupMode(showPopup);
+    status('설정을 저장했습니다.');
   }
   catch { status('저장하지 못했습니다. 다시 시도해 주세요.', true); }
   finally { controls(false); }
 });
 async function initialize() {
   await secureStorage();
-  const { apiToken, httpStatusCode } = await chrome.storage.local.get(['apiToken', 'httpStatusCode']);
+  const { apiToken, httpStatusCode, showPopup } = await chrome.storage.local.get(['apiToken', 'httpStatusCode', 'showPopup']);
+  $('popup-mode').value = showPopup === false ? 'off' : 'on';
   $('token').value = apiToken || '';
   try { $('http-status-code').value = String(validateHttpStatusCode(httpStatusCode)); }
   catch { $('http-status-code').value = String(DEFAULT_HTTP_STATUS_CODE); }

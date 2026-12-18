@@ -16,6 +16,12 @@
         <option value="307">307 — 임시 이동, 요청 메서드 유지</option>
         <option value="308">308 — 영구 이동, 요청 메서드 유지</option>
       </select>
+      <label for="popup-mode" style="margin-top: 20px">단축 URL 창</label>
+      <select id="popup-mode" aria-describedby="popup-help">
+        <option value="on">사용</option>
+        <option value="off">미사용</option>
+      </select>
+      <p class="note" id="popup-help">미사용 시 아이콘을 클릭하거나 활성화 단축키를 누르면 현재 URL을 AKA.SO로 전송하고 비밀번호 없이 단축해 바로 복사합니다. 설정은 확장 아이콘을 우클릭한 뒤 ‘옵션’에서 다시 열 수 있습니다.</p>
       <div class="actions"><button id="save" class="primary" type="submit" disabled>저장</button></div>
     </form>
     <p id="status" role="status" aria-live="polite"></p>

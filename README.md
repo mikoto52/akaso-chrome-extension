@@ -4,7 +4,7 @@ AKA.SO API로 현재 페이지 또는 직접 입력한 URL을 단축합니다. C
 
 | 버전 | 실행 방식 | 소스 | 현재 버전 |
 | --- | --- | --- | --- |
-| Chrome 확장 | 도구 모음에서 팝업 열기 | [aka-so-extension](aka-so-extension/) | 1.0.3 |
+| Chrome 확장 | 팝업 또는 창 없이 바로 복사 | [aka-so-extension](aka-so-extension/) | 1.0.5 |
 | Userscript | 웹사이트 우측 하단의 아이콘 누르기 | [akaso.user.js](userscript/akaso.user.js) | 1.0.4 |
 
 두 버전은 독립적으로 설치하고 배포합니다. API 토큰과 기본 상태 코드 설정은 공유하지 않습니다.
@@ -62,6 +62,19 @@ Tampermonkey가 userscript 실행에 필요한 브라우저 설정을 안내하�
 HTTP 또는 HTTPS URL만 사용할 수 있습니다. 요청이 끝날 때까지 팝업을 열어 두세요. 팝업을 닫으면 요청이 중단될 수 있습니다.
 
 소스를 수정한 후에는 `chrome://extensions`에서 확장의 새로고침 버튼을 누릅니다. 확장을 삭제하지 않고 새로고침하면 저장된 설정이 유지됩니다.
+
+### 단축 URL 창 사용 여부
+
+설정에서 **단축 URL 창**을 선택하고 저장하면 바로 적용됩니다. 팝업을 끈 뒤에는 확장 아이콘을 우클릭하고 **옵션**을 선택해 설정을 다시 열 수 있습니다.
+
+- **사용**(기본값) 시 기존 팝업을 엽니다. 아래 설명처럼 활성화 단축키가 설정되어 있으면 팝업에서 자동으로 생성하고 복사합니다.
+- **미사용** 시 아이콘 클릭과 활성화 단축키 모두 창 없이 현재 HTTP/HTTPS 페이지를 단축하고 복사합니다. 저장된 상태 코드를 사용하며 비밀번호는 지정하지 않습니다. 실패하면 아이콘에 `!`가 표시되며 마우스를 올리면 이유를 확인할 수 있습니다.
+
+### 창 사용 시 Chrome 단축키로 바로 복사
+
+Chrome 110 이상에서 `chrome://extensions/shortcuts`를 열고 **AKA.SO URL 줄이기 → 확장 프로그램 활성화**에 원하는 키를 지정하세요. 설정에 API 토큰을 저장한 뒤 HTTP 또는 HTTPS 페이지에서 단축키를 누르면 팝업이 열리고, 저장한 상태 코드로 비밀번호 없이 링크를 생성해 클립보드에 복사합니다. 복사 완료 메시지가 나타날 때까지 팝업을 열어 두세요.
+
+단축키를 지정하면 도구 모음 아이콘을 클릭할 때도 현재 페이지 URL이 자동 전송됩니다. URL을 먼저 편집하거나 비밀번호를 지정하려면 단축키 배정을 해제하고 수동으로 생성하세요. Chrome 109에서는 수동 모드로 동작합니다.
 
 ### Userscript
 
@@ -143,6 +156,7 @@ Chrome 확장의 권한은 다음과 같습니다.
 | `activeTab` | 확장을 열었을 때 현재 페이지 URL 읽기 |
 | `storage` | API 토큰과 기본 상태 코드 저장 |
 | `clipboardWrite` | 생성한 단축 URL 복사 |
+| `offscreen` | 백그라운드에서 직접 복사할 수 없는 Chrome에서 숨겨진 문서로 복사 |
 | `https://aka.so/*` | AKA.SO API 요청 |
 
 Chrome 확장은 웹페이지에 스크립트를 삽입하지 않습니다. Userscript는 웹페이지에 아이콘과 패널을 추가합니다. 두 버전 모두 링크 생성 요청 시 목적지 URL, 인증 토큰, 입력한 링크 비밀번호를 AKA.SO에 전송합니다.
@@ -155,8 +169,8 @@ Chrome 확장은 웹페이지에 스크립트를 삽입하지 않습니다. User
 
 ```bash
 cd aka-so-extension
-zip ../aka-so-extension-1.0.3.zip \
-  manifest.json icon.png \
+zip ../aka-so-extension-1.0.5.zip \
+  manifest.json icon.png background.js clipboard.html clipboard.js \
   api.js storage.js popup.js popup.html \
   options.js options.html styles.css
 ```
@@ -175,7 +189,7 @@ Windows와 macOS의 일반 Chrome에서는 웹 스토어 밖의 CRX 직접 설�
 
 [userscript/akaso.user.js](userscript/akaso.user.js) 파일 하나를 배포합니다. Chrome 확장 ZIP 또는 CRX에는 userscript를 넣지 않습니다.
 
-두 버전의 버전 번호는 각각 `manifest.json`과 userscript의 `@version`에서 관리합니다. 릴리스 태그는 `extension-v1.0.3`, `userscript-v1.0.4`처럼 구분할 수 있습니다.
+두 버전의 버전 번호는 각각 `manifest.json`과 userscript의 `@version`에서 관리합니다. 릴리스 태그는 `extension-v1.0.5`, `userscript-v1.0.4`처럼 구분할 수 있습니다.
 
 ## 테스트
 
@@ -194,6 +208,8 @@ README.md                   # 프로젝트 전체 안내
 aka-so-extension/           # Chrome 확장
 ├── manifest.json           # 확장 설정, 권한, 아이콘
 ├── icon.png                # 원본 아이콘
+├── background.js           # 팝업 없는 단축 및 복사
+├── clipboard.html / clipboard.js  # 숨겨진 복사 문서
 ├── api.js                  # API 요청 및 응답 처리
 ├── storage.js              # 저장소 접근 범위 설정
 ├── popup.html / popup.js   # 링크 생성 화면과 동작
